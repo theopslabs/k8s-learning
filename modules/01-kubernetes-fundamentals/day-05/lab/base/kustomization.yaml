@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: course-day-05
+resources:
+  - ../../../day-04/lab/base
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: catalog
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: catalog
+      spec:
+        progressDeadlineSeconds: 30
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxUnavailable: 0
+            maxSurge: 1
+        template:
+          spec:
+            containers:
+              - name: web
+                command:
+                  - /bin/sh
+                  - -ec
+                  - |
+                    printf 'operations checkpoint\n' > /www/index.html
+                    echo 'starting operations checkpoint'
+                    exec httpd -f -p 8080 -h /www
